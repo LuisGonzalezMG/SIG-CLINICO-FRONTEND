@@ -1,0 +1,24 @@
+.filtro-tabs {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.acciones-alerta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+
+  .nota-input {
+    padding: 0.35rem 0.55rem;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    font-size: 0.82rem;
+    width: 180px;
+  }
+
+  .nota {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+}

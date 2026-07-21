@@ -1,0 +1,151 @@
+<app-shell title="Configuraciones de Alerta">
+  <div class="crud-toolbar">
+    <p class="form-hint">{{ configuraciones().length }} configuración(es)</p>
+    @if (auth.isAdmin()) {
+      <button type="button" class="btn btn-primary" (click)="abrirCrear()">+ Nueva configuración</button>
+    }
+  </div>
+
+  @if (error()) {
+    <p class="form-error">{{ error() }}</p>
+  }
+
+  @if (showForm() && auth.isAdmin()) {
+    <section class="form-panel">
+      <h2>{{ editingId() === null ? 'Nueva configuración' : 'Editar configuración' }}</h2>
+
+      <form (ngSubmit)="guardar()">
+        <div class="form-grid">
+          <div class="field field-wide">
+            <label for="kpi">KPI</label>
+            <select id="kpi" name="kpi" [(ngModel)]="form.id_kpi">
+              <option [ngValue]="null">Seleccioná un KPI…</option>
+              @for (kpi of kpis(); track kpi.id_kpi) {
+                <option [ngValue]="kpi.id_kpi">{{ kpi.nombre_kpi }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="tipo">Tipo de umbral</label>
+            <select id="tipo" name="tipo" [(ngModel)]="form.tipo_umbral">
+              @for (tipo of tiposUmbral; track tipo) {
+                <option [ngValue]="tipo">{{ tipo }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="valor">Valor del umbral</label>
+            <input id="valor" name="valor" type="number" step="any" [(ngModel)]="form.valor_umbral" />
+            <p class="form-hint">
+              @if (form.tipo_umbral === 'VARIACION_PORCENTUAL') {
+                Es un porcentaje de cambio entre el último valor y el anterior (ej. 20 = 20%).
+              } @else {
+                Es el valor límite del KPI (superior o inferior según el tipo elegido).
+              }
+            </p>
+          </div>
+
+          <div class="field">
+            <label class="checkbox-row">
+              <input type="checkbox" name="activo" [(ngModel)]="form.activo" />
+              Activa
+            </label>
+          </div>
+        </div>
+
+        @if (formError()) {
+          <p class="form-error">{{ formError() }}</p>
+        }
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            {{ saving() ? 'Guardando…' : 'Guardar' }}
+          </button>
+          <button type="button" class="btn btn-outline" (click)="cerrarForm()">Cancelar</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <div class="data-table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>KPI</th>
+          <th>Tipo de umbral</th>
+          <th>Valor</th>
+          <th>Estado</th>
+          <th>Avisarme</th>
+          @if (auth.isAdmin()) {
+            <th>Acciones</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (config of configuraciones(); track config.id_config_alerta) {
+          <tr>
+            <td>{{ nombreKpi(config.id_kpi) }}</td>
+            <td>{{ config.tipo_umbral }}</td>
+            <td>{{ config.valor_umbral }}{{ config.tipo_umbral === 'VARIACION_PORCENTUAL' ? '%' : '' }}</td>
+            <td>
+              <span class="status-pill" [class.on]="config.activo" [class.off]="!config.activo">
+                {{ config.activo ? 'Activa' : 'Inactiva' }}
+              </span>
+            </td>
+            <td>
+              <button
+                type="button"
+                class="btn btn-sm"
+                [class.btn-primary]="estoySuscrito(config)"
+                [class.btn-outline]="!estoySuscrito(config)"
+                [disabled]="estaCambiandoSuscripcion(config)"
+                (click)="toggleSuscripcion(config)"
+              >
+                {{ estoySuscrito(config) ? 'Suscrito' : 'Suscribirme' }}
+              </button>
+            </td>
+            @if (auth.isAdmin()) {
+              <td class="actions">
+                <button type="button" class="btn btn-outline btn-sm" (click)="toggleSuscriptoresPanel(config)">
+                  Suscriptores
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" (click)="abrirEditar(config)">
+                  Editar
+                </button>
+                <button type="button" class="btn btn-danger btn-sm" (click)="eliminar(config)">
+                  Eliminar
+                </button>
+              </td>
+            }
+          </tr>
+
+          @if (suscriptoresPanelId() === config.id_config_alerta) {
+            <tr>
+              <td [attr.colspan]="auth.isAdmin() ? 6 : 5">
+                <div class="suscriptores-panel">
+                  @if (suscriptoresLoading()) {
+                    <p class="form-hint">Cargando suscriptores…</p>
+                  } @else if (suscriptores().length === 0) {
+                    <p class="form-hint">Nadie está suscrito a esta configuración todavía.</p>
+                  } @else {
+                    <ul>
+                      @for (s of suscriptores(); track s.id_suscripcion) {
+                        <li>{{ nombreUsuario(s.id_usuario) }}</li>
+                      }
+                    </ul>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        } @empty {
+          <tr>
+            <td [attr.colspan]="auth.isAdmin() ? 6 : 5" class="empty">No hay configuraciones de alerta cargadas.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</app-shell>

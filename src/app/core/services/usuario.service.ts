@@ -5,6 +5,7 @@ import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../models/api-response.model';
 import { unwrap } from '../http/unwrap';
 import { RolResponse, AsignarRolRequest } from '../models/rol.model';
+import { AlertaSuscripcionResponse } from '../models/alerta-suscripcion.model';
 import {
   ActivoRequest,
   ActivoResponse,
@@ -69,5 +70,11 @@ export class UsuarioService {
 
   revocarRol(id: number, idRol: number): Observable<void> {
     return this.http.delete<void>(`${BASE_URL}/${id}/roles/${idRol}`);
+  }
+
+  misSuscripciones(): Observable<AlertaSuscripcionResponse[]> {
+    return this.http
+      .get<ApiResponse<AlertaSuscripcionResponse[]>>(`${BASE_URL}/me/suscripciones-alerta`)
+      .pipe(unwrap<AlertaSuscripcionResponse[]>());
   }
 }

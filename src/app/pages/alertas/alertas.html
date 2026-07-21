@@ -1,0 +1,104 @@
+<app-shell title="Alertas">
+  <div class="crud-toolbar">
+    <div class="filtro-tabs">
+      <button
+        type="button"
+        class="btn btn-sm"
+        [class.btn-primary]="filtro === 'pendientes'"
+        [class.btn-outline]="filtro !== 'pendientes'"
+        (click)="cambiarFiltro('pendientes')"
+      >
+        No reconocidas
+      </button>
+      <button
+        type="button"
+        class="btn btn-sm"
+        [class.btn-primary]="filtro === 'reconocidas'"
+        [class.btn-outline]="filtro !== 'reconocidas'"
+        (click)="cambiarFiltro('reconocidas')"
+      >
+        Reconocidas
+      </button>
+      <button
+        type="button"
+        class="btn btn-sm"
+        [class.btn-primary]="filtro === 'todas'"
+        [class.btn-outline]="filtro !== 'todas'"
+        (click)="cambiarFiltro('todas')"
+      >
+        Todas
+      </button>
+    </div>
+
+    @if (auth.isAdmin()) {
+      <button type="button" class="btn btn-outline" [disabled]="evaluando()" (click)="evaluar()">
+        {{ evaluando() ? 'Evaluando…' : 'Revisar alertas ahora' }}
+      </button>
+    }
+  </div>
+
+  @if (evaluarMensaje()) {
+    <p class="form-hint">{{ evaluarMensaje() }}</p>
+  }
+  @if (error()) {
+    <p class="form-error">{{ error() }}</p>
+  }
+
+  <div class="data-table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>KPI</th>
+          <th>Fecha de generación</th>
+          <th>Valor disparador</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (alerta of alertas(); track alerta.id_alerta) {
+          <tr>
+            <td>{{ nombreKpiDeAlerta(alerta) }}</td>
+            <td>{{ alerta.fecha_generacion | date: 'short' }}</td>
+            <td>{{ alerta.valor_disparador }}</td>
+            <td>
+              <span class="status-pill" [class.on]="alerta.reconocida" [class.off]="!alerta.reconocida">
+                {{ alerta.reconocida ? 'Reconocida' : 'Pendiente' }}
+              </span>
+            </td>
+            <td class="acciones-alerta">
+              @if (alerta.reconocida) {
+                @if (alerta.nota_reconocimiento) {
+                  <span class="nota">{{ alerta.nota_reconocimiento }}</span>
+                } @else {
+                  <span class="form-hint">Sin nota</span>
+                }
+              } @else {
+                <input
+                  type="text"
+                  class="nota-input"
+                  placeholder="Nota (opcional)"
+                  maxlength="500"
+                  [(ngModel)]="notaPorAlerta[alerta.id_alerta]"
+                  [ngModelOptions]="{ standalone: true }"
+                />
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  [disabled]="estaReconociendo(alerta)"
+                  (click)="reconocer(alerta)"
+                >
+                  Reconocer
+                </button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="empty">No hay alertas para este filtro.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</app-shell>
