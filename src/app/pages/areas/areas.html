@@ -1,0 +1,102 @@
+<app-shell title="Áreas">
+  <div class="crud-toolbar">
+    <p class="form-hint">{{ areas().length }} área(s)</p>
+    @if (auth.isAdmin()) {
+      <button type="button" class="btn btn-primary" (click)="abrirCrear()">+ Nueva área</button>
+    }
+  </div>
+
+  @if (error()) {
+    <p class="form-error">{{ error() }}</p>
+  }
+
+  @if (showForm() && auth.isAdmin()) {
+    <section class="form-panel">
+      <h2>{{ editingId() === null ? 'Nueva área' : 'Editar área' }}</h2>
+
+      <form (ngSubmit)="guardar()">
+        <div class="form-grid">
+          <div class="field">
+            <label for="nombre_area">Nombre</label>
+            <input id="nombre_area" name="nombre_area" type="text" [(ngModel)]="form.nombre_area" />
+          </div>
+
+          <div class="field">
+            <label for="responsable">Responsable</label>
+            <select id="responsable" name="responsable" [(ngModel)]="form.id_responsable">
+              <option [ngValue]="null">Seleccioná un usuario…</option>
+              @for (u of usuarios(); track u.id_usuario) {
+                <option [ngValue]="u.id_usuario">{{ u.nombre }} {{ u.apellido }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="field field-wide">
+            <label for="descripcion">Descripción</label>
+            <textarea id="descripcion" name="descripcion" rows="2" [(ngModel)]="form.descripcion"></textarea>
+          </div>
+
+          <div class="field">
+            <label class="checkbox-row">
+              <input type="checkbox" name="activo" [(ngModel)]="form.activo" />
+              Activa
+            </label>
+          </div>
+        </div>
+
+        @if (formError()) {
+          <p class="form-error">{{ formError() }}</p>
+        }
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            {{ saving() ? 'Guardando…' : 'Guardar' }}
+          </button>
+          <button type="button" class="btn btn-outline" (click)="cerrarForm()">Cancelar</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <div class="data-table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Responsable</th>
+          <th>Estado</th>
+          @if (auth.isAdmin()) {
+            <th>Acciones</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (area of areas(); track area.id_area) {
+          <tr>
+            <td>{{ area.nombre_area }}</td>
+            <td>{{ nombreResponsable(area.id_responsable) }}</td>
+            <td>
+              <span class="status-pill" [class.on]="area.activo" [class.off]="!area.activo">
+                {{ area.activo ? 'Activa' : 'Inactiva' }}
+              </span>
+            </td>
+            @if (auth.isAdmin()) {
+              <td class="actions">
+                <button type="button" class="btn btn-outline btn-sm" (click)="abrirEditar(area)">
+                  Editar
+                </button>
+                <button type="button" class="btn btn-danger btn-sm" (click)="eliminar(area)">
+                  Eliminar
+                </button>
+              </td>
+            }
+          </tr>
+        } @empty {
+          <tr>
+            <td [attr.colspan]="auth.isAdmin() ? 4 : 3" class="empty">No hay áreas cargadas.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</app-shell>

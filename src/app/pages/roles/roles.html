@@ -1,0 +1,79 @@
+<app-shell title="Roles">
+  <div class="crud-toolbar">
+    <p class="form-hint">{{ roles().length }} rol(es)</p>
+    @if (auth.isAdmin()) {
+      <button type="button" class="btn btn-primary" (click)="abrirCrear()">+ Nuevo rol</button>
+    }
+  </div>
+
+  @if (error()) {
+    <p class="form-error">{{ error() }}</p>
+  }
+
+  @if (showForm() && auth.isAdmin()) {
+    <section class="form-panel">
+      <h2>{{ editingId() === null ? 'Nuevo rol' : 'Editar rol' }}</h2>
+
+      <form (ngSubmit)="guardar()">
+        <div class="form-grid">
+          <div class="field">
+            <label for="nombre_rol">Nombre</label>
+            <input id="nombre_rol" name="nombre_rol" type="text" [(ngModel)]="form.nombre_rol" />
+          </div>
+
+          <div class="field field-wide">
+            <label for="descripcion">Descripción</label>
+            <textarea id="descripcion" name="descripcion" rows="2" [(ngModel)]="form.descripcion"></textarea>
+          </div>
+        </div>
+
+        @if (formError()) {
+          <p class="form-error">{{ formError() }}</p>
+        }
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            {{ saving() ? 'Guardando…' : 'Guardar' }}
+          </button>
+          <button type="button" class="btn btn-outline" (click)="cerrarForm()">Cancelar</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <div class="data-table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Descripción</th>
+          @if (auth.isAdmin()) {
+            <th>Acciones</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (rol of roles(); track rol.id_rol) {
+          <tr>
+            <td>{{ rol.nombre_rol }}</td>
+            <td>{{ rol.descripcion }}</td>
+            @if (auth.isAdmin()) {
+              <td class="actions">
+                <button type="button" class="btn btn-outline btn-sm" (click)="abrirEditar(rol)">
+                  Editar
+                </button>
+                <button type="button" class="btn btn-danger btn-sm" (click)="eliminar(rol)">
+                  Eliminar
+                </button>
+              </td>
+            }
+          </tr>
+        } @empty {
+          <tr>
+            <td [attr.colspan]="auth.isAdmin() ? 3 : 2" class="empty">No hay roles cargados.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</app-shell>

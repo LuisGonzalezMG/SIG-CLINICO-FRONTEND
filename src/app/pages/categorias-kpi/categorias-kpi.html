@@ -1,0 +1,84 @@
+<app-shell title="Categorías KPI">
+  <div class="crud-toolbar">
+    <p class="form-hint">{{ categorias().length }} categoría(s)</p>
+    @if (auth.isAdmin()) {
+      <button type="button" class="btn btn-primary" (click)="abrirCrear()">+ Nueva categoría</button>
+    }
+  </div>
+
+  @if (error()) {
+    <p class="form-error">{{ error() }}</p>
+  }
+
+  @if (showForm() && auth.isAdmin()) {
+    <section class="form-panel">
+      <h2>{{ editingId() === null ? 'Nueva categoría' : 'Editar categoría' }}</h2>
+
+      <form (ngSubmit)="guardar()">
+        <div class="form-grid">
+          <div class="field">
+            <label for="nombre_categoria">Nombre</label>
+            <input
+              id="nombre_categoria"
+              name="nombre_categoria"
+              type="text"
+              [(ngModel)]="form.nombre_categoria"
+            />
+          </div>
+
+          <div class="field field-wide">
+            <label for="descripcion">Descripción</label>
+            <textarea id="descripcion" name="descripcion" rows="2" [(ngModel)]="form.descripcion"></textarea>
+          </div>
+        </div>
+
+        @if (formError()) {
+          <p class="form-error">{{ formError() }}</p>
+        }
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            {{ saving() ? 'Guardando…' : 'Guardar' }}
+          </button>
+          <button type="button" class="btn btn-outline" (click)="cerrarForm()">Cancelar</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <div class="data-table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Descripción</th>
+          @if (auth.isAdmin()) {
+            <th>Acciones</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (categoria of categorias(); track categoria.id_categoria) {
+          <tr>
+            <td>{{ categoria.nombre_categoria }}</td>
+            <td>{{ categoria.descripcion }}</td>
+            @if (auth.isAdmin()) {
+              <td class="actions">
+                <button type="button" class="btn btn-outline btn-sm" (click)="abrirEditar(categoria)">
+                  Editar
+                </button>
+                <button type="button" class="btn btn-danger btn-sm" (click)="eliminar(categoria)">
+                  Eliminar
+                </button>
+              </td>
+            }
+          </tr>
+        } @empty {
+          <tr>
+            <td [attr.colspan]="auth.isAdmin() ? 3 : 2" class="empty">No hay categorías cargadas.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</app-shell>

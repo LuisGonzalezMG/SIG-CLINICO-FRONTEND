@@ -1,0 +1,80 @@
+<div class="login-page">
+  @if (step() === 'credenciales') {
+    <form class="login-card" (ngSubmit)="onSubmitCredenciales()">
+      <h1>Iniciar sesión</h1>
+      <p class="subtitle">Accedé a tu panel de control</p>
+
+      <label for="correo">Correo electrónico</label>
+      <input
+        id="correo"
+        name="correo"
+        type="email"
+        [(ngModel)]="correoElectronico"
+        autocomplete="email"
+        placeholder="usuario@dominio.com"
+      />
+
+      <label for="password">Contraseña</label>
+      <input
+        id="password"
+        name="password"
+        type="password"
+        [(ngModel)]="password"
+        autocomplete="current-password"
+        placeholder="••••••••"
+      />
+
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+
+      <button type="submit" [disabled]="loading()">
+        {{ loading() ? 'Verificando…' : 'Continuar' }}
+      </button>
+    </form>
+  } @else {
+    <form class="login-card" (ngSubmit)="onSubmitMfa()">
+      <h1>Verificación en dos pasos</h1>
+
+      @if (qrDataUrl(); as qr) {
+        <p class="subtitle">
+          Todavía no configuraste tu MFA. Escaneá este código con una app autenticadora
+          (Google Authenticator, Authy, etc.) y después ingresá el código de 6 dígitos que te muestre.
+        </p>
+        <img [src]="qr" alt="Código QR de MFA" class="qr-image" />
+        @if (secreto(); as secret) {
+          <p class="form-hint">Si no podés escanear, ingresá esta clave manualmente:</p>
+          <code class="secret">{{ secret }}</code>
+        }
+      } @else {
+        <p class="subtitle">
+          Ingresá el código de 6 dígitos de tu app autenticadora. Válido por 5 minutos.
+        </p>
+      }
+
+      <label for="codigo">Código</label>
+      <input
+        id="codigo"
+        name="codigo"
+        type="text"
+        inputmode="numeric"
+        maxlength="6"
+        [(ngModel)]="codigo"
+        autocomplete="one-time-code"
+        placeholder="000000"
+      />
+
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+
+      <button type="submit" [disabled]="loading()">
+        {{ loading() ? 'Ingresando…' : 'Ingresar' }}
+      </button>
+
+      <button type="button" class="link-button" (click)="volverACredenciales()">
+        Volver
+      </button>
+    </form>
+  }
+</div>

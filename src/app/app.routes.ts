@@ -1,0 +1,23 @@
+import { Routes } from '@angular/router';
+import { Login } from './pages/login/login';
+import { Dashboard } from './pages/dashboard/dashboard';
+import { Usuarios } from './pages/usuarios/usuarios';
+import { Roles } from './pages/roles/roles';
+import { Areas } from './pages/areas/areas';
+import { CategoriasKpi } from './pages/categorias-kpi/categorias-kpi';
+import { FuentesDatos } from './pages/fuentes-datos/fuentes-datos';
+import { Kpis } from './pages/kpis/kpis';
+import { authGuard } from './core/guards/auth.guard';
+
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'login' },
+  { path: 'login', component: Login },
+  { path: 'dashboard', component: Dashboard, canActivate: [authGuard] },
+  { path: 'usuarios', component: Usuarios, canActivate: [authGuard] },
+  { path: 'roles', component: Roles, canActivate: [authGuard] },
+  { path: 'areas', component: Areas, canActivate: [authGuard] },
+  { path: 'categorias-kpi', component: CategoriasKpi, canActivate: [authGuard] },
+  { path: 'fuentes-datos', component: FuentesDatos, canActivate: [authGuard] },
+  { path: 'kpis', component: Kpis, canActivate: [authGuard] },
+  { path: '**', redirectTo: 'login' },
+];

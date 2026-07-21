@@ -1,0 +1,30 @@
+<aside class="sidebar">
+  <div class="brand">SIG</div>
+
+  <nav class="nav">
+    @for (item of navItems; track item.label) {
+      <a
+        class="nav-item"
+        [routerLink]="item.link"
+        routerLinkActive="active"
+      >
+        <span class="icon">{{ item.icon }}</span>
+        <span>{{ item.label }}</span>
+      </a>
+    }
+  </nav>
+
+  <div class="sidebar-footer">
+    @if (displayName) {
+      <p class="user">
+        {{ displayName }}
+        @if (isAdmin) {
+          <span class="badge">Admin</span>
+        }
+      </p>
+    }
+    <button type="button" class="logout" (click)="onLogout()">
+      Cerrar sesión
+    </button>
+  </div>
+</aside>

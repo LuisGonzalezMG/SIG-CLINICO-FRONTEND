@@ -1,0 +1,217 @@
+<app-shell title="KPIs">
+  <div class="crud-toolbar">
+    <p class="form-hint">{{ kpis().length }} KPI(s)</p>
+    @if (auth.isAdmin()) {
+      <button type="button" class="btn btn-primary" (click)="abrirCrear()">+ Nuevo KPI</button>
+    }
+  </div>
+
+  @if (error()) {
+    <p class="form-error">{{ error() }}</p>
+  }
+
+  @if (showForm() && auth.isAdmin()) {
+    <section class="form-panel">
+      <h2>{{ editingId() === null ? 'Nuevo KPI' : 'Editar KPI' }}</h2>
+
+      <form (ngSubmit)="guardar()">
+        <div class="form-grid">
+          <div class="field field-wide">
+            <label for="nombre_kpi">Nombre</label>
+            <input id="nombre_kpi" name="nombre_kpi" type="text" [(ngModel)]="form.nombre_kpi" />
+          </div>
+
+          <div class="field">
+            <label for="area">Área</label>
+            <select id="area" name="area" [(ngModel)]="form.id_area">
+              <option [ngValue]="null">Seleccioná un área…</option>
+              @for (a of areas(); track a.id_area) {
+                <option [ngValue]="a.id_area">{{ a.nombre_area }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="categoria">Categoría</label>
+            <select id="categoria" name="categoria" [(ngModel)]="form.id_categoria">
+              <option [ngValue]="null">Seleccioná una categoría…</option>
+              @for (c of categorias(); track c.id_categoria) {
+                <option [ngValue]="c.id_categoria">{{ c.nombre_categoria }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="fuente">Fuente de datos</label>
+            <select id="fuente" name="fuente" [(ngModel)]="form.id_fuente">
+              <option [ngValue]="null">Seleccioná una fuente…</option>
+              @for (f of fuentes(); track f.id_fuente) {
+                <option [ngValue]="f.id_fuente">{{ f.nombre_fuente }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="frecuencia">Frecuencia de cálculo</label>
+            <select id="frecuencia" name="frecuencia" [(ngModel)]="form.frecuencia_calculo">
+              @for (f of frecuencias; track f) {
+                <option [ngValue]="f">{{ f }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="unidad_medida">Unidad de medida</label>
+            <input
+              id="unidad_medida"
+              name="unidad_medida"
+              type="text"
+              placeholder="ej. minutos, %, USD"
+              [(ngModel)]="form.unidad_medida"
+            />
+          </div>
+
+          <div class="field field-wide">
+            <label for="formula_calculo">Fórmula de cálculo</label>
+            <textarea
+              id="formula_calculo"
+              name="formula_calculo"
+              rows="2"
+              [(ngModel)]="form.formula_calculo"
+            ></textarea>
+          </div>
+
+          <div class="field field-wide">
+            <label for="descripcion">Descripción</label>
+            <textarea id="descripcion" name="descripcion" rows="2" [(ngModel)]="form.descripcion"></textarea>
+          </div>
+
+          <div class="field">
+            <label class="checkbox-row">
+              <input type="checkbox" name="activo" [(ngModel)]="form.activo" />
+              Activo
+            </label>
+          </div>
+        </div>
+
+        @if (formError()) {
+          <p class="form-error">{{ formError() }}</p>
+        }
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            {{ saving() ? 'Guardando…' : 'Guardar' }}
+          </button>
+          <button type="button" class="btn btn-outline" (click)="cerrarForm()">Cancelar</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <div class="data-table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Área</th>
+          <th>Categoría</th>
+          <th>Fuente</th>
+          <th>Frecuencia</th>
+          <th>Estado</th>
+          @if (auth.isAdmin()) {
+            <th>Acciones</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (kpi of kpis(); track kpi.id_kpi) {
+          <tr>
+            <td>{{ kpi.nombre_kpi }}</td>
+            <td>{{ nombreArea(kpi.id_area) }}</td>
+            <td>{{ nombreCategoria(kpi.id_categoria) }}</td>
+            <td>{{ nombreFuente(kpi.id_fuente) }}</td>
+            <td>{{ kpi.frecuencia_calculo }}</td>
+            <td>
+              <span class="status-pill" [class.on]="kpi.activo" [class.off]="!kpi.activo">
+                {{ kpi.activo ? 'Activo' : 'Inactivo' }}
+              </span>
+            </td>
+            @if (auth.isAdmin()) {
+              <td class="actions">
+                <button type="button" class="btn btn-outline btn-sm" (click)="togglePermisosPanel(kpi)">
+                  Permisos
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" (click)="abrirEditar(kpi)">
+                  Editar
+                </button>
+                <button type="button" class="btn btn-danger btn-sm" (click)="eliminar(kpi)">
+                  Eliminar
+                </button>
+              </td>
+            }
+          </tr>
+
+          @if (permisosPanelKpiId() === kpi.id_kpi) {
+            <tr>
+              <td colspan="7">
+                <div class="permisos-panel">
+                  @if (permisosLoading()) {
+                    <p class="form-hint">Cargando permisos…</p>
+                  } @else {
+                    <table class="permisos-table">
+                      <thead>
+                        <tr>
+                          <th>Rol</th>
+                          <th>Puede ver</th>
+                          <th>Puede exportar</th>
+                          <th></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (fila of permisosForm(); track fila.rol.id_rol) {
+                          <tr>
+                            <td>{{ fila.rol.nombre_rol }}</td>
+                            <td>
+                              <input type="checkbox" [(ngModel)]="fila.puede_ver" [ngModelOptions]="{ standalone: true }" />
+                            </td>
+                            <td>
+                              <input type="checkbox" [(ngModel)]="fila.puede_exportar" [ngModelOptions]="{ standalone: true }" />
+                            </td>
+                            <td class="actions">
+                              <button
+                                type="button"
+                                class="btn btn-outline btn-sm"
+                                [disabled]="fila.guardando"
+                                (click)="guardarPermiso(kpi, fila)"
+                              >
+                                Guardar
+                              </button>
+                              @if (fila.existe) {
+                                <button
+                                  type="button"
+                                  class="btn btn-danger btn-sm"
+                                  [disabled]="fila.guardando"
+                                  (click)="quitarPermiso(kpi, fila)"
+                                >
+                                  Quitar
+                                </button>
+                              }
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        } @empty {
+          <tr>
+            <td [attr.colspan]="auth.isAdmin() ? 7 : 6" class="empty">No hay KPIs cargados.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</app-shell>

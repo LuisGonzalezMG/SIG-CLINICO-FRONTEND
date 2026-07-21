@@ -1,0 +1,103 @@
+<app-shell title="Fuentes de Datos">
+  <div class="crud-toolbar">
+    <p class="form-hint">{{ fuentes().length }} fuente(s)</p>
+    @if (auth.isAdmin()) {
+      <button type="button" class="btn btn-primary" (click)="abrirCrear()">+ Nueva fuente</button>
+    }
+  </div>
+
+  @if (error()) {
+    <p class="form-error">{{ error() }}</p>
+  }
+
+  @if (showForm() && auth.isAdmin()) {
+    <section class="form-panel">
+      <h2>{{ editingId() === null ? 'Nueva fuente de datos' : 'Editar fuente de datos' }}</h2>
+
+      <form (ngSubmit)="guardar()">
+        <div class="form-grid">
+          <div class="field">
+            <label for="nombre_fuente">Nombre</label>
+            <input id="nombre_fuente" name="nombre_fuente" type="text" [(ngModel)]="form.nombre_fuente" />
+          </div>
+
+          <div class="field">
+            <label for="tipo_fuente">Tipo</label>
+            <input
+              id="tipo_fuente"
+              name="tipo_fuente"
+              type="text"
+              placeholder="ej. Oracle, API REST, CSV"
+              [(ngModel)]="form.tipo_fuente"
+            />
+          </div>
+
+          <div class="field field-wide">
+            <label for="descripcion">Descripción</label>
+            <textarea id="descripcion" name="descripcion" rows="2" [(ngModel)]="form.descripcion"></textarea>
+          </div>
+
+          <div class="field">
+            <label class="checkbox-row">
+              <input type="checkbox" name="activo" [(ngModel)]="form.activo" />
+              Activa
+            </label>
+          </div>
+        </div>
+
+        @if (formError()) {
+          <p class="form-error">{{ formError() }}</p>
+        }
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            {{ saving() ? 'Guardando…' : 'Guardar' }}
+          </button>
+          <button type="button" class="btn btn-outline" (click)="cerrarForm()">Cancelar</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <div class="data-table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Tipo</th>
+          <th>Estado</th>
+          @if (auth.isAdmin()) {
+            <th>Acciones</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (fuente of fuentes(); track fuente.id_fuente) {
+          <tr>
+            <td>{{ fuente.nombre_fuente }}</td>
+            <td>{{ fuente.tipo_fuente }}</td>
+            <td>
+              <span class="status-pill" [class.on]="fuente.activo" [class.off]="!fuente.activo">
+                {{ fuente.activo ? 'Activa' : 'Inactiva' }}
+              </span>
+            </td>
+            @if (auth.isAdmin()) {
+              <td class="actions">
+                <button type="button" class="btn btn-outline btn-sm" (click)="abrirEditar(fuente)">
+                  Editar
+                </button>
+                <button type="button" class="btn btn-danger btn-sm" (click)="eliminar(fuente)">
+                  Eliminar
+                </button>
+              </td>
+            }
+          </tr>
+        } @empty {
+          <tr>
+            <td [attr.colspan]="auth.isAdmin() ? 4 : 3" class="empty">No hay fuentes de datos cargadas.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</app-shell>

@@ -1,0 +1,21 @@
+<app-shell title="Dashboard">
+  @if (usuario(); as u) {
+    <section class="panel">
+      <h2>Bienvenido, {{ u.nombre }} {{ u.apellido }}</h2>
+
+      <dl class="details">
+        <dt>Correo electrónico</dt>
+        <dd>{{ u.correo_electronico }}</dd>
+
+        <dt>Estado</dt>
+        <dd>{{ u.activo ? 'Activo' : 'Inactivo' }}</dd>
+
+        <dt>Fecha de creación</dt>
+        <dd>{{ u.fecha_creacion | date: 'medium' }}</dd>
+
+        <dt>Último acceso</dt>
+        <dd>{{ u.ultimo_acceso ? (u.ultimo_acceso | date: 'medium') : 'Sin registro' }}</dd>
+      </dl>
+    </section>
+  }
+</app-shell>

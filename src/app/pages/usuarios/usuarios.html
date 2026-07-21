@@ -1,0 +1,146 @@
+<app-shell title="Usuarios">
+  <div class="crud-toolbar">
+    <p class="form-hint">{{ usuarios().length }} usuario(s)</p>
+    @if (auth.isAdmin()) {
+      <button type="button" class="btn btn-primary" (click)="abrirCrear()">
+        + Nuevo usuario
+      </button>
+    }
+  </div>
+
+  @if (error()) {
+    <p class="form-error">{{ error() }}</p>
+  }
+
+  @if (showForm() && auth.isAdmin()) {
+    <section class="form-panel">
+      <h2>{{ editingId() === null ? 'Nuevo usuario' : 'Editar usuario' }}</h2>
+
+      <form (ngSubmit)="guardar()">
+        <div class="form-grid">
+          <div class="field">
+            <label for="nombre">Nombre</label>
+            <input id="nombre" name="nombre" type="text" [(ngModel)]="form.nombre" />
+          </div>
+
+          <div class="field">
+            <label for="apellido">Apellido</label>
+            <input id="apellido" name="apellido" type="text" [(ngModel)]="form.apellido" />
+          </div>
+
+          <div class="field field-wide">
+            <label for="correo">Correo electrónico</label>
+            <input id="correo" name="correo" type="email" [(ngModel)]="form.correo_electronico" />
+          </div>
+
+          @if (editingId() === null) {
+            <div class="field field-wide">
+              <label for="password">Contraseña inicial</label>
+              <input id="password" name="password" type="password" [(ngModel)]="form.password" />
+              <p class="form-hint">
+                Mínimo 6 caracteres. El usuario va a configurar su MFA la primera vez que intente
+                iniciar sesión.
+              </p>
+            </div>
+          }
+        </div>
+
+        @if (formError()) {
+          <p class="form-error">{{ formError() }}</p>
+        }
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            {{ saving() ? 'Guardando…' : 'Guardar' }}
+          </button>
+          <button type="button" class="btn btn-outline" (click)="cerrarForm()">Cancelar</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <div class="data-table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Correo electrónico</th>
+          <th>Estado</th>
+          <th>Último acceso</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (u of usuarios(); track u.id_usuario) {
+          <tr>
+            <td>{{ u.nombre }} {{ u.apellido }}</td>
+            <td>{{ u.correo_electronico }}</td>
+            <td>
+              <span class="status-pill" [class.on]="u.activo" [class.off]="!u.activo">
+                {{ u.activo ? 'Activo' : 'Inactivo' }}
+              </span>
+            </td>
+            <td>{{ u.ultimo_acceso ? (u.ultimo_acceso | date: 'short') : 'Sin registro' }}</td>
+            <td class="actions">
+              <button type="button" class="btn btn-outline btn-sm" (click)="toggleRolesPanel(u)">
+                Roles
+              </button>
+              @if (auth.isAdmin()) {
+                <button type="button" class="btn btn-outline btn-sm" (click)="abrirEditar(u)">
+                  Editar
+                </button>
+                <button type="button" class="btn btn-sm" [class.btn-danger]="u.activo" [class.btn-outline]="!u.activo" (click)="cambiarActivo(u)">
+                  {{ u.activo ? 'Desactivar' : 'Activar' }}
+                </button>
+              }
+            </td>
+          </tr>
+
+          @if (rolesPanelUserId() === u.id_usuario) {
+            <tr>
+              <td colspan="5">
+                <div class="roles-panel">
+                  @if (rolesLoading()) {
+                    <p class="form-hint">Cargando roles…</p>
+                  } @else {
+                    @if (rolesDeUsuario().length === 0) {
+                      <p class="form-hint">Sin roles asignados.</p>
+                    }
+                    <div class="roles-chips">
+                      @for (rol of rolesDeUsuario(); track rol.id_rol) {
+                        <span class="chip">
+                          {{ rol.nombre_rol }}
+                          @if (auth.isAdmin()) {
+                            <button type="button" (click)="revocarRol(u, rol)" aria-label="Quitar rol">×</button>
+                          }
+                        </span>
+                      }
+                    </div>
+
+                    @if (auth.isAdmin()) {
+                      <div class="roles-assign">
+                        <select [(ngModel)]="rolASignar" [ngModelOptions]="{ standalone: true }">
+                          <option [ngValue]="null">Asignar rol…</option>
+                          @for (rol of rolesDisponiblesParaAsignar(); track rol.id_rol) {
+                            <option [ngValue]="rol.id_rol">{{ rol.nombre_rol }}</option>
+                          }
+                        </select>
+                        <button type="button" class="btn btn-outline btn-sm" (click)="asignarRol(u)">
+                          Asignar
+                        </button>
+                      </div>
+                    }
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        } @empty {
+          <tr>
+            <td colspan="5" class="empty">No hay usuarios cargados.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</app-shell>
