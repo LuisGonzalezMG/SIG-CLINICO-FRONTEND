@@ -7,6 +7,7 @@ import { Areas } from './pages/areas/areas';
 import { CategoriasKpi } from './pages/categorias-kpi/categorias-kpi';
 import { FuentesDatos } from './pages/fuentes-datos/fuentes-datos';
 import { Kpis } from './pages/kpis/kpis';
+import { HistorialKpi } from './pages/historial-kpi/historial-kpi';
 import { authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
@@ -19,5 +20,6 @@ export const routes: Routes = [
   { path: 'categorias-kpi', component: CategoriasKpi, canActivate: [authGuard] },
   { path: 'fuentes-datos', component: FuentesDatos, canActivate: [authGuard] },
   { path: 'kpis', component: Kpis, canActivate: [authGuard] },
+  { path: 'historial-kpi', component: HistorialKpi, canActivate: [authGuard] },
   { path: '**', redirectTo: 'login' },
 ];

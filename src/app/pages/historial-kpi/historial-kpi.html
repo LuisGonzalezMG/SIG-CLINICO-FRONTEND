@@ -1,0 +1,193 @@
+<app-shell title="Historial KPI">
+  <section class="form-panel">
+    <h2>Filtros</h2>
+    <div class="form-grid">
+      <div class="field">
+        <label for="filtro-kpi">KPI</label>
+        <select id="filtro-kpi" name="filtro-kpi" [(ngModel)]="filtro.idKpi">
+          <option [ngValue]="null">Todos</option>
+          @for (kpi of kpis(); track kpi.id_kpi) {
+            <option [ngValue]="kpi.id_kpi">{{ kpi.nombre_kpi }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="filtro-desde">Desde</label>
+        <input id="filtro-desde" name="filtro-desde" type="date" [(ngModel)]="filtro.desde" />
+      </div>
+
+      <div class="field">
+        <label for="filtro-hasta">Hasta</label>
+        <input id="filtro-hasta" name="filtro-hasta" type="date" [(ngModel)]="filtro.hasta" />
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-primary" (click)="cargar()">Filtrar</button>
+      <button type="button" class="btn btn-outline" (click)="limpiarFiltro()">Limpiar</button>
+    </div>
+    <p class="form-hint">
+      Sin filtro de KPI o de fechas se trae todo el historial: si el volumen es grande, conviene
+      acotar por KPI y/o rango de fechas.
+    </p>
+  </section>
+
+  @if (error()) {
+    <p class="form-error">{{ error() }}</p>
+  }
+
+  @if (auth.isAdmin()) {
+    <div class="crud-toolbar">
+      <p class="form-hint">{{ registros().length }} registro(s)</p>
+      <div class="form-actions">
+        <button type="button" class="btn btn-outline" (click)="abrirManual()">
+          + Carga manual
+        </button>
+        <button type="button" class="btn btn-primary" (click)="abrirGenerador()">
+          + Generar datos sintéticos
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (showGenerador() && auth.isAdmin()) {
+    <section class="form-panel">
+      <h2>Generar historial sintético</h2>
+      <p class="form-hint">
+        Crea varios registros de una vez, uno por cada periodo entre las fechas según la
+        frecuencia de cálculo del KPI elegido, con un valor aleatorio entre el mínimo y el máximo.
+      </p>
+
+      <form (ngSubmit)="generar()">
+        <div class="form-grid">
+          <div class="field field-wide">
+            <label for="gen-kpi">KPI</label>
+            <select id="gen-kpi" name="gen-kpi" [(ngModel)]="generadorForm.id_kpi">
+              <option [ngValue]="null">Seleccioná un KPI…</option>
+              @for (kpi of kpis(); track kpi.id_kpi) {
+                <option [ngValue]="kpi.id_kpi">
+                  {{ kpi.nombre_kpi }} ({{ kpi.frecuencia_calculo }})
+                </option>
+              }
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="gen-desde">Fecha desde</label>
+            <input id="gen-desde" name="gen-desde" type="date" [(ngModel)]="generadorForm.fecha_desde" />
+          </div>
+
+          <div class="field">
+            <label for="gen-hasta">Fecha hasta</label>
+            <input id="gen-hasta" name="gen-hasta" type="date" [(ngModel)]="generadorForm.fecha_hasta" />
+          </div>
+
+          <div class="field">
+            <label for="gen-min">Valor mínimo</label>
+            <input id="gen-min" name="gen-min" type="number" step="any" [(ngModel)]="generadorForm.valor_min" />
+          </div>
+
+          <div class="field">
+            <label for="gen-max">Valor máximo</label>
+            <input id="gen-max" name="gen-max" type="number" step="any" [(ngModel)]="generadorForm.valor_max" />
+          </div>
+        </div>
+
+        @if (generadorError()) {
+          <p class="form-error">{{ generadorError() }}</p>
+        }
+        @if (generadorMensaje()) {
+          <p class="form-hint">{{ generadorMensaje() }}</p>
+        }
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="generando()">
+            {{ generando() ? 'Generando…' : 'Generar' }}
+          </button>
+          <button type="button" class="btn btn-outline" (click)="cerrarGenerador()">Cerrar</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  @if (showManual() && auth.isAdmin()) {
+    <section class="form-panel">
+      <h2>Carga manual de un registro</h2>
+
+      <form (ngSubmit)="guardarManual()">
+        <div class="form-grid">
+          <div class="field field-wide">
+            <label for="man-kpi">KPI</label>
+            <select id="man-kpi" name="man-kpi" [(ngModel)]="manualForm.id_kpi">
+              <option [ngValue]="null">Seleccioná un KPI…</option>
+              @for (kpi of kpis(); track kpi.id_kpi) {
+                <option [ngValue]="kpi.id_kpi">{{ kpi.nombre_kpi }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="man-fecha">Fecha de referencia</label>
+            <input id="man-fecha" name="man-fecha" type="date" [(ngModel)]="manualForm.fecha_referencia" />
+          </div>
+
+          <div class="field">
+            <label for="man-valor">Valor calculado</label>
+            <input id="man-valor" name="man-valor" type="number" step="any" [(ngModel)]="manualForm.valor_calculado" />
+          </div>
+        </div>
+
+        @if (manualError()) {
+          <p class="form-error">{{ manualError() }}</p>
+        }
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="guardandoManual()">
+            {{ guardandoManual() ? 'Guardando…' : 'Guardar' }}
+          </button>
+          <button type="button" class="btn btn-outline" (click)="cerrarManual()">Cancelar</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <div class="data-table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>KPI</th>
+          <th>Fecha de referencia</th>
+          <th>Valor</th>
+          <th>Fecha de carga</th>
+          @if (auth.isAdmin()) {
+            <th>Acciones</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (registro of registros(); track registro.id_historial) {
+          <tr>
+            <td>{{ nombreKpi(registro.id_kpi) }}</td>
+            <td>{{ registro.fecha_referencia | date: 'yyyy-MM-dd' }}</td>
+            <td>{{ registro.valor_calculado }}</td>
+            <td>{{ registro.fecha_carga | date: 'short' }}</td>
+            @if (auth.isAdmin()) {
+              <td class="actions">
+                <button type="button" class="btn btn-danger btn-sm" (click)="eliminar(registro)">
+                  Eliminar
+                </button>
+              </td>
+            }
+          </tr>
+        } @empty {
+          <tr>
+            <td [attr.colspan]="auth.isAdmin() ? 5 : 4" class="empty">
+              No hay registros de historial para este filtro.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</app-shell>

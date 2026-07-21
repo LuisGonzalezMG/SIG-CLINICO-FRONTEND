@@ -23,6 +23,7 @@ export class Sidebar {
     { label: 'Categorías KPI', icon: '🏷️', link: '/categorias-kpi' },
     { label: 'Fuentes de Datos', icon: '🗄️', link: '/fuentes-datos' },
     { label: 'KPIs', icon: '📊', link: '/kpis' },
+    { label: 'Historial KPI', icon: '📈', link: '/historial-kpi' },
   ];
 
   constructor(private readonly auth: AuthService) {}
