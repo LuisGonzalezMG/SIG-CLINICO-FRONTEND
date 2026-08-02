@@ -1,0 +1,128 @@
+<app-shell title="Reportes">
+  <section class="form-panel">
+    <h2>Filtros</h2>
+    <div class="form-grid">
+      <div class="field">
+        <label for="filtro-plantilla">Plantilla</label>
+        <select id="filtro-plantilla" name="filtro-plantilla" [(ngModel)]="filtro.idPlantilla">
+          <option [ngValue]="null">Todas</option>
+          @for (p of plantillas(); track p.id_plantilla) {
+            <option [ngValue]="p.id_plantilla">{{ p.nombre_plantilla }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="filtro-usuario">Generado por</label>
+        <select id="filtro-usuario" name="filtro-usuario" [(ngModel)]="filtro.idUsuario">
+          <option [ngValue]="null">Todos</option>
+          @for (u of usuarios(); track u.id_usuario) {
+            <option [ngValue]="u.id_usuario">{{ u.nombre }} {{ u.apellido }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-primary" (click)="cargar()">Filtrar</button>
+      <button type="button" class="btn btn-outline" (click)="limpiarFiltro()">Limpiar</button>
+    </div>
+  </section>
+
+  @if (error()) {
+    <p class="form-error">{{ error() }}</p>
+  }
+
+  <div class="crud-toolbar">
+    <p class="form-hint">{{ reportes().length }} reporte(s)</p>
+    <button type="button" class="btn btn-primary" (click)="abrirGenerar()">+ Generar reporte</button>
+  </div>
+
+  @if (showGenerar()) {
+    <section class="form-panel">
+      <h2>Generar reporte</h2>
+
+      <form (ngSubmit)="generar()">
+        <div class="form-grid">
+          <div class="field field-wide">
+            <label for="gen-plantilla">Plantilla</label>
+            <select id="gen-plantilla" name="gen-plantilla" [(ngModel)]="generarForm.id_plantilla">
+              <option [ngValue]="null">Seleccioná una plantilla…</option>
+              @for (p of plantillasActivas; track p.id_plantilla) {
+                <option [ngValue]="p.id_plantilla">{{ p.nombre_plantilla }} ({{ p.formato_salida }})</option>
+              }
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="gen-inicio">Periodo desde</label>
+            <input id="gen-inicio" name="gen-inicio" type="date" [(ngModel)]="generarForm.periodo_inicio" />
+          </div>
+
+          <div class="field">
+            <label for="gen-fin">Periodo hasta</label>
+            <input id="gen-fin" name="gen-fin" type="date" [(ngModel)]="generarForm.periodo_fin" />
+          </div>
+
+          @if (requiereFormato) {
+            <div class="field">
+              <label for="gen-formato">Formato</label>
+              <select id="gen-formato" name="gen-formato" [(ngModel)]="generarForm.formato">
+                <option [ngValue]="null">Seleccioná…</option>
+                <option [ngValue]="'PDF'">PDF</option>
+                <option [ngValue]="'EXCEL'">EXCEL</option>
+              </select>
+            </div>
+          }
+        </div>
+
+        @if (generarError()) {
+          <p class="form-error">{{ generarError() }}</p>
+        }
+        @if (generarMensaje()) {
+          <p class="form-hint">{{ generarMensaje() }}</p>
+        }
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="generando()">
+            {{ generando() ? 'Generando…' : 'Generar' }}
+          </button>
+          <button type="button" class="btn btn-outline" (click)="cerrarGenerar()">Cerrar</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <div class="data-table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Plantilla</th>
+          <th>Generado por</th>
+          <th>Fecha</th>
+          <th>Periodo</th>
+          <th>Formato</th>
+          <th>Tamaño</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (reporte of reportes(); track reporte.id_reporte) {
+          <tr>
+            <td><code>{{ reporte.codigo_reporte }}</code></td>
+            <td>{{ nombrePlantilla(reporte.id_plantilla) }}</td>
+            <td>{{ nombreUsuario(reporte.id_usuario) }}</td>
+            <td>{{ reporte.fecha_generacion | date: 'short' }}</td>
+            <td>{{ reporte.periodo_inicio | date: 'yyyy-MM-dd' }} — {{ reporte.periodo_fin | date: 'yyyy-MM-dd' }}</td>
+            <td>{{ reporte.formato_generado }}</td>
+            <td>{{ formatBytes(reporte.tamanio_bytes) }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" class="empty">No hay reportes generados para este filtro.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</app-shell>

@@ -10,6 +10,8 @@ import { Kpis } from './pages/kpis/kpis';
 import { HistorialKpi } from './pages/historial-kpi/historial-kpi';
 import { ConfiguracionesAlerta } from './pages/configuraciones-alerta/configuraciones-alerta';
 import { Alertas } from './pages/alertas/alertas';
+import { PlantillasReporte } from './pages/plantillas-reporte/plantillas-reporte';
+import { Reportes } from './pages/reportes/reportes';
 import { authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
@@ -25,5 +27,7 @@ export const routes: Routes = [
   { path: 'historial-kpi', component: HistorialKpi, canActivate: [authGuard] },
   { path: 'configuraciones-alerta', component: ConfiguracionesAlerta, canActivate: [authGuard] },
   { path: 'alertas', component: Alertas, canActivate: [authGuard] },
+  { path: 'plantillas-reporte', component: PlantillasReporte, canActivate: [authGuard] },
+  { path: 'reportes', component: Reportes, canActivate: [authGuard] },
   { path: '**', redirectTo: 'login' },
 ];

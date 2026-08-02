@@ -26,6 +26,8 @@ export class Sidebar {
     { label: 'Historial KPI', icon: '📈', link: '/historial-kpi' },
     { label: 'Configuraciones de Alerta', icon: '🔔', link: '/configuraciones-alerta' },
     { label: 'Alertas', icon: '🚨', link: '/alertas' },
+    { label: 'Plantillas de Reporte', icon: '🧾', link: '/plantillas-reporte' },
+    { label: 'Reportes', icon: '📄', link: '/reportes' },
   ];
 
   constructor(private readonly auth: AuthService) {}

@@ -1,0 +1,124 @@
+<app-shell title="Plantillas de Reporte">
+  <div class="crud-toolbar">
+    <p class="form-hint">{{ plantillas().length }} plantilla(s)</p>
+    @if (auth.isAdmin()) {
+      <button type="button" class="btn btn-primary" (click)="abrirCrear()">+ Nueva plantilla</button>
+    }
+  </div>
+
+  @if (error()) {
+    <p class="form-error">{{ error() }}</p>
+  }
+
+  @if (showForm() && auth.isAdmin()) {
+    <section class="form-panel">
+      <h2>{{ editingId() === null ? 'Nueva plantilla' : 'Editar plantilla' }}</h2>
+
+      <form (ngSubmit)="guardar()">
+        <div class="form-grid">
+          <div class="field field-wide">
+            <label for="nombre">Nombre</label>
+            <input id="nombre" name="nombre" type="text" [(ngModel)]="form.nombre_plantilla" />
+          </div>
+
+          <div class="field">
+            <label for="rol">Rol objetivo</label>
+            <select id="rol" name="rol" [(ngModel)]="form.id_rol_objetivo">
+              <option [ngValue]="null">Seleccioná un rol…</option>
+              @for (rol of roles(); track rol.id_rol) {
+                <option [ngValue]="rol.id_rol">{{ rol.nombre_rol }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="formato">Formato de salida</label>
+            <select id="formato" name="formato" [(ngModel)]="form.formato_salida">
+              @for (formato of formatosSalida; track formato) {
+                <option [ngValue]="formato">{{ formato }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="field field-wide">
+            <label for="descripcion">Descripción</label>
+            <textarea id="descripcion" name="descripcion" rows="2" [(ngModel)]="form.descripcion"></textarea>
+          </div>
+
+          <div class="field field-wide">
+            <label for="estructura">Estructura (JSON libre, opcional)</label>
+            <textarea
+              id="estructura"
+              name="estructura"
+              rows="3"
+              placeholder='ej. {"secciones": ["resumen", "kpis", "graficos"]}'
+              [(ngModel)]="form.estructura_json"
+            ></textarea>
+          </div>
+
+          <div class="field">
+            <label class="checkbox-row">
+              <input type="checkbox" name="activo" [(ngModel)]="form.activo" />
+              Activa
+            </label>
+          </div>
+        </div>
+
+        @if (formError()) {
+          <p class="form-error">{{ formError() }}</p>
+        }
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            {{ saving() ? 'Guardando…' : 'Guardar' }}
+          </button>
+          <button type="button" class="btn btn-outline" (click)="cerrarForm()">Cancelar</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <div class="data-table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Rol objetivo</th>
+          <th>Formato</th>
+          <th>Estado</th>
+          @if (auth.isAdmin()) {
+            <th>Acciones</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (plantilla of plantillas(); track plantilla.id_plantilla) {
+          <tr>
+            <td>{{ plantilla.nombre_plantilla }}</td>
+            <td>{{ nombreRol(plantilla.id_rol_objetivo) }}</td>
+            <td>{{ plantilla.formato_salida }}</td>
+            <td>
+              <span class="status-pill" [class.on]="plantilla.activo" [class.off]="!plantilla.activo">
+                {{ plantilla.activo ? 'Activa' : 'Inactiva' }}
+              </span>
+            </td>
+            @if (auth.isAdmin()) {
+              <td class="actions">
+                <button type="button" class="btn btn-outline btn-sm" (click)="abrirEditar(plantilla)">
+                  Editar
+                </button>
+                <button type="button" class="btn btn-danger btn-sm" (click)="eliminar(plantilla)">
+                  Eliminar
+                </button>
+              </td>
+            }
+          </tr>
+        } @empty {
+          <tr>
+            <td [attr.colspan]="auth.isAdmin() ? 5 : 4" class="empty">No hay plantillas cargadas.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</app-shell>
