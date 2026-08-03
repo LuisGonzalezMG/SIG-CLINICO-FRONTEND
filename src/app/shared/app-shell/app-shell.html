@@ -3,6 +3,14 @@
 
   <div class="content">
     <header class="topbar">
+      <button
+        type="button"
+        class="menu-toggle"
+        (click)="layout.toggleSidebar()"
+        aria-label="Abrir menú"
+      >
+        ☰
+      </button>
       <h1>{{ title }}</h1>
     </header>
 

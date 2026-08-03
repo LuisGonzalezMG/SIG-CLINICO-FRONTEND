@@ -14,13 +14,35 @@
   height: 64px;
   display: flex;
   align-items: center;
+  gap: 0.75rem;
   padding: 0 1.5rem;
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
+  position: sticky;
+  top: 0;
+  z-index: 30;
 
   h1 {
     font-size: 1.15rem;
     margin: 0;
+  }
+}
+
+.menu-toggle {
+  display: none;
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text);
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+
+  &:hover {
+    background: var(--color-bg);
   }
 }
 
@@ -30,4 +52,33 @@
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  animation: content-in var(--transition-base) ease;
+}
+
+@keyframes content-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 768px) {
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .topbar {
+    padding: 0 1rem;
+  }
+
+  .main {
+    padding: 1rem;
+    gap: 1rem;
+  }
 }

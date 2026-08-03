@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { Sidebar } from '../sidebar/sidebar';
+import { LayoutService } from '../../core/services/layout.service';
 
 @Component({
   selector: 'app-shell',
@@ -9,4 +10,6 @@ import { Sidebar } from '../sidebar/sidebar';
 })
 export class AppShell {
   @Input({ required: true }) title = '';
+
+  constructor(readonly layout: LayoutService) {}
 }

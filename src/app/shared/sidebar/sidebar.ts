@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import { LayoutService } from '../../core/services/layout.service';
 
 interface NavItem {
   label: string;
@@ -32,7 +33,10 @@ export class Sidebar {
     { label: 'Reportes', icon: '📄', link: '/reportes' },
   ];
 
-  constructor(private readonly auth: AuthService) {}
+  constructor(
+    private readonly auth: AuthService,
+    readonly layout: LayoutService,
+  ) {}
 
   get displayName(): string | null {
     const usuario = this.auth.currentUser();
@@ -49,5 +53,9 @@ export class Sidebar {
 
   onLogout(): void {
     this.auth.logout();
+  }
+
+  closeOnMobile(): void {
+    this.layout.closeSidebar();
   }
 }

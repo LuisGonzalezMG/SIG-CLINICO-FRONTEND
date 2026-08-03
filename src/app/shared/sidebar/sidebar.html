@@ -1,4 +1,6 @@
-<aside class="sidebar">
+<div class="sidebar-backdrop" [class.visible]="layout.sidebarOpen()" (click)="closeOnMobile()"></div>
+
+<aside class="sidebar" [class.open]="layout.sidebarOpen()">
   <div class="brand">SIG</div>
 
   <nav class="nav">
@@ -8,6 +10,7 @@
           class="nav-item"
           [routerLink]="item.link"
           routerLinkActive="active"
+          (click)="closeOnMobile()"
         >
           <span class="icon">{{ item.icon }}</span>
           <span>{{ item.label }}</span>
