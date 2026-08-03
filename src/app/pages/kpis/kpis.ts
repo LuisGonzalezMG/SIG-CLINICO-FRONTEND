@@ -1,5 +1,6 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AppShell } from '../../shared/app-shell/app-shell';
 import { AuthService } from '../../core/services/auth.service';
@@ -49,7 +50,7 @@ const FORM_VACIO: KpiForm = {
 
 @Component({
   selector: 'app-kpis',
-  imports: [AppShell, FormsModule],
+  imports: [AppShell, FormsModule, RouterLink],
   templateUrl: './kpis.html',
   styleUrl: './kpis.scss',
 })

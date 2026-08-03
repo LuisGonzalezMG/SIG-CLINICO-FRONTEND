@@ -10,6 +10,11 @@
             <option [ngValue]="kpi.id_kpi">{{ kpi.nombre_kpi }}</option>
           }
         </select>
+        @if (!auth.isAdmin() && kpis().length === 0) {
+          <p class="form-hint">
+            No tenés KPIs habilitados para tu rol. Contactá al administrador del sistema.
+          </p>
+        }
       </div>
 
       <div class="field">

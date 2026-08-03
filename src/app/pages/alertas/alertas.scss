@@ -1,6 +1,13 @@
+.filtro-grupos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
 .filtro-tabs {
   display: flex;
   gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 .acciones-alerta {

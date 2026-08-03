@@ -1,0 +1,106 @@
+<div class="chart-wrap">
+  <div class="chart-toolbar">
+    <button type="button" class="btn btn-outline btn-sm" (click)="showTable.set(!showTable())">
+      {{ showTable() ? 'Ver gráfico' : 'Ver tabla' }}
+    </button>
+  </div>
+
+  @if (!showTable()) {
+    @if (puntos.length === 0) {
+      <p class="chart-empty">No hay datos de historial para este KPI en el período seleccionado.</p>
+    } @else {
+      <svg
+        [attr.viewBox]="'0 0 ' + width + ' ' + height"
+        class="chart-svg"
+        role="img"
+        [attr.aria-label]="titulo"
+        (pointermove)="onPointerMove($event)"
+        (pointerleave)="onPointerLeave()"
+      >
+        @for (tick of yTicks(); track tick.value) {
+          <line
+            class="grid-line"
+            [attr.x1]="marginLeft"
+            [attr.x2]="width - marginRight"
+            [attr.y1]="tick.y"
+            [attr.y2]="tick.y"
+          />
+          <text class="axis-label" [attr.x]="marginLeft - 8" [attr.y]="tick.y + 3" text-anchor="end">
+            {{ tick.value }}
+          </text>
+        }
+
+        <line
+          class="baseline"
+          [attr.x1]="marginLeft"
+          [attr.x2]="width - marginRight"
+          [attr.y1]="height - marginBottom"
+          [attr.y2]="height - marginBottom"
+        />
+
+        <path class="line-path" [attr.d]="pathD()" />
+
+        @if (ultimoPunto(); as p) {
+          <circle class="end-dot" [attr.cx]="xForIndex(puntos.length - 1)" [attr.cy]="yForValue(p.valor)" r="4" />
+          <text
+            class="end-label"
+            [attr.x]="xForIndex(puntos.length - 1) - 6"
+            [attr.y]="yForValue(p.valor) - 10"
+            text-anchor="end"
+          >
+            {{ p.valor }}{{ unidadMedida ? ' ' + unidadMedida : '' }}
+          </text>
+        }
+
+        @if (hoverIndex() !== null) {
+          <line
+            class="crosshair"
+            [attr.x1]="xForIndex(hoverIndex()!)"
+            [attr.x2]="xForIndex(hoverIndex()!)"
+            [attr.y1]="marginTop"
+            [attr.y2]="height - marginBottom"
+          />
+          <circle
+            class="hover-dot"
+            [attr.cx]="xForIndex(hoverIndex()!)"
+            [attr.cy]="yForValue(puntos[hoverIndex()!].valor)"
+            r="4"
+          />
+
+          <g [attr.transform]="'translate(' + tooltipX() + ',' + tooltipY() + ')'">
+            <rect class="tooltip-bg" x="0" y="0" [attr.width]="tooltipWidth" height="40" rx="6" />
+            <text class="tooltip-title" x="8" y="16">
+              {{ puntos[hoverIndex()!].fecha | date: 'dd/MM/yyyy' }}
+            </text>
+            <text class="tooltip-value" x="8" y="32">
+              {{ puntos[hoverIndex()!].valor }}{{ unidadMedida ? ' ' + unidadMedida : '' }}
+            </text>
+          </g>
+        }
+      </svg>
+    }
+  } @else {
+    <div class="data-table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Valor</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of puntos; track p.fecha) {
+            <tr>
+              <td>{{ p.fecha | date: 'dd/MM/yyyy' }}</td>
+              <td>{{ p.valor }}{{ unidadMedida ? ' ' + unidadMedida : '' }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="2" class="empty">Sin datos.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

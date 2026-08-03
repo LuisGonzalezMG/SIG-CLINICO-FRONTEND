@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../models/api-response.model';
@@ -11,6 +11,7 @@ import {
   KPIResponse,
   PermisoRolRequest,
 } from '../models/kpi.model';
+import { KpiFichaResponse } from '../models/kpi-ficha.model';
 
 const BASE_URL = `${environment.apiUrl}/kpis`;
 
@@ -60,5 +61,31 @@ export class KpiService {
 
   eliminarPermiso(idKpi: number, idRol: number): Observable<void> {
     return this.http.delete<void>(`${BASE_URL}/${idKpi}/permisos/${idRol}`);
+  }
+
+  obtenerFicha(id: number, ultimos = 12): Observable<KpiFichaResponse> {
+    const params = new HttpParams().set('ultimos', ultimos);
+    return this.http
+      .get<ApiResponse<KpiFichaResponse>>(`${BASE_URL}/${id}/ficha`, { params })
+      .pipe(unwrap<KpiFichaResponse>());
+  }
+
+  /**
+   * A diferencia del resto de la API, esta respuesta es el archivo CSV crudo
+   * (no {success,data}) y requiere permiso puede_exportar, distinto de puede_ver.
+   */
+  exportarHistorialCsv(id: number, desde?: string, hasta?: string): Observable<HttpResponse<Blob>> {
+    let params = new HttpParams();
+    if (desde) {
+      params = params.set('desde', desde);
+    }
+    if (hasta) {
+      params = params.set('hasta', hasta);
+    }
+    return this.http.get(`${BASE_URL}/${id}/exportar-historial`, {
+      params,
+      responseType: 'blob',
+      observe: 'response',
+    });
   }
 }

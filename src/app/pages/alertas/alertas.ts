@@ -13,6 +13,7 @@ import { ConfiguracionAlertaResponse } from '../../core/models/configuracion-ale
 import { KPIResponse } from '../../core/models/kpi.model';
 
 type FiltroReconocida = 'pendientes' | 'reconocidas' | 'todas';
+type FiltroAlcance = 'mias' | 'todas';
 
 @Component({
   selector: 'app-alertas',
@@ -28,6 +29,7 @@ export class Alertas implements OnInit {
   readonly error = signal('');
 
   filtro: FiltroReconocida = 'pendientes';
+  alcance: FiltroAlcance = 'mias';
 
   readonly evaluando = signal(false);
   readonly evaluarMensaje = signal('');
@@ -52,7 +54,10 @@ export class Alertas implements OnInit {
     this.loading.set(true);
     this.error.set('');
 
-    const filtros = this.filtro === 'todas' ? {} : { reconocida: this.filtro === 'reconocidas' };
+    const filtros = {
+      ...(this.filtro === 'todas' ? {} : { reconocida: this.filtro === 'reconocidas' }),
+      ...(this.alcance === 'mias' ? { mias: true } : {}),
+    };
 
     this.alertaService.listar(filtros).subscribe({
       next: (alertas) => {
@@ -68,6 +73,11 @@ export class Alertas implements OnInit {
 
   cambiarFiltro(filtro: FiltroReconocida): void {
     this.filtro = filtro;
+    this.cargar();
+  }
+
+  cambiarAlcance(alcance: FiltroAlcance): void {
+    this.alcance = alcance;
     this.cargar();
   }
 

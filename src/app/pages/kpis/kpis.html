@@ -118,9 +118,7 @@
           <th>Fuente</th>
           <th>Frecuencia</th>
           <th>Estado</th>
-          @if (auth.isAdmin()) {
-            <th>Acciones</th>
-          }
+          <th>Acciones</th>
         </tr>
       </thead>
       <tbody>
@@ -136,8 +134,9 @@
                 {{ kpi.activo ? 'Activo' : 'Inactivo' }}
               </span>
             </td>
-            @if (auth.isAdmin()) {
-              <td class="actions">
+            <td class="actions">
+              <a [routerLink]="['/kpis', kpi.id_kpi]" class="btn btn-outline btn-sm">Ver ficha</a>
+              @if (auth.isAdmin()) {
                 <button type="button" class="btn btn-outline btn-sm" (click)="togglePermisosPanel(kpi)">
                   Permisos
                 </button>
@@ -147,8 +146,8 @@
                 <button type="button" class="btn btn-danger btn-sm" (click)="eliminar(kpi)">
                   Eliminar
                 </button>
-              </td>
-            }
+              }
+            </td>
           </tr>
 
           @if (permisosPanelKpiId() === kpi.id_kpi) {
@@ -208,7 +207,13 @@
           }
         } @empty {
           <tr>
-            <td [attr.colspan]="auth.isAdmin() ? 7 : 6" class="empty">No hay KPIs cargados.</td>
+            <td colspan="7" class="empty">
+              @if (auth.isAdmin()) {
+                No hay KPIs cargados.
+              } @else {
+                No tenés KPIs habilitados para tu rol. Contactá al administrador del sistema.
+              }
+            </td>
           </tr>
         }
       </tbody>

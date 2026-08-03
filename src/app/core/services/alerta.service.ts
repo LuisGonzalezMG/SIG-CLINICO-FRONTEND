@@ -24,6 +24,9 @@ export class AlertaService {
     if (filtros.reconocida !== undefined) {
       params = params.set('reconocida', String(filtros.reconocida));
     }
+    if (filtros.mias !== undefined) {
+      params = params.set('mias', String(filtros.mias));
+    }
 
     return this.http
       .get<ApiResponse<AlertaGeneradaResponse[]>>(BASE_URL, { params })

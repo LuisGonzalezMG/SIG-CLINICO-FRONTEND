@@ -18,4 +18,145 @@
       </dl>
     </section>
   }
+
+  <section class="panel">
+    <div class="panel-header">
+      <h2>KPIs</h2>
+
+      <div class="dashboard-toolbar">
+        <div class="field categoria-filter">
+          <label for="categoria-filtro">Categoría</label>
+          <select
+            id="categoria-filtro"
+            name="categoria-filtro"
+            [ngModel]="filtroCategoria"
+            (ngModelChange)="cambiarCategoria($event)"
+          >
+            <option [ngValue]="null">Todas</option>
+            @for (c of categorias(); track c.id_categoria) {
+              <option [ngValue]="c.id_categoria">{{ c.nombre_categoria }}</option>
+            }
+          </select>
+        </div>
+
+        @if (preferencias.ocultos.length > 0) {
+          <button type="button" class="btn btn-outline btn-sm" (click)="mostrarOcultos.set(!mostrarOcultos())">
+            {{ mostrarOcultos() ? 'Ocultar los que ocultaste' : 'Mostrar ocultos (' + preferencias.ocultos.length + ')' }}
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (loadingDashboard()) {
+      <p class="form-hint">Cargando…</p>
+    } @else if (errorDashboard()) {
+      <p class="form-error">{{ errorDashboard() }}</p>
+    } @else if (kpisDashboard().length === 0) {
+      <p class="form-hint">
+        @if (auth.isAdmin()) {
+          No hay KPIs cargados.
+        } @else {
+          No tenés KPIs habilitados para tu rol. Contactá al administrador del sistema.
+        }
+      </p>
+    } @else if (kpisVisiblesOrdenados().length === 0) {
+      <p class="form-hint">Ocultaste todos los KPIs de esta vista.</p>
+    } @else {
+      <div class="kpi-grid">
+        @for (kpi of kpisVisiblesOrdenados(); track kpi.id_kpi) {
+          <article class="kpi-card" [class.oculto]="esOculto(kpi)">
+            <div class="kpi-card-header">
+              <span class="semaforo-pill" [ngClass]="claseSemaforo(kpi.semaforo)">
+                {{ etiquetaSemaforo(kpi.semaforo) }}
+              </span>
+              <button
+                type="button"
+                class="fav-btn"
+                [class.active]="esFavorito(kpi)"
+                (click)="toggleFavorito(kpi)"
+                [attr.aria-label]="esFavorito(kpi) ? 'Quitar de favoritos' : 'Marcar como favorito'"
+              >
+                {{ esFavorito(kpi) ? '★' : '☆' }}
+              </button>
+            </div>
+
+            <h3><a [routerLink]="['/kpis', kpi.id_kpi]">{{ kpi.nombre_kpi }}</a></h3>
+            <p class="kpi-card-meta">{{ kpi.nombre_area }} · {{ kpi.nombre_categoria }}</p>
+
+            <p class="kpi-card-value">
+              {{ kpi.ultimo_valor !== null ? kpi.ultimo_valor : '—' }}
+              <span class="unidad">{{ kpi.unidad_medida }}</span>
+            </p>
+
+            @if (kpi.valor_meta_vigente !== null) {
+              <p class="kpi-card-meta">Meta: {{ kpi.valor_meta_vigente }} {{ kpi.unidad_medida }}</p>
+            }
+
+            @if (kpi.fecha_ultimo_valor) {
+              <p class="kpi-card-meta">Actualizado: {{ kpi.fecha_ultimo_valor | date: 'short' }}</p>
+            } @else {
+              <p class="kpi-card-meta">Sin datos de historial todavía.</p>
+            }
+
+            <div class="kpi-card-actions">
+              <button type="button" class="btn btn-outline btn-sm" (click)="moverKpi(kpi, -1)" title="Mover arriba">
+                ↑
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" (click)="moverKpi(kpi, 1)" title="Mover abajo">
+                ↓
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" (click)="toggleOculto(kpi)">
+                {{ esOculto(kpi) ? 'Mostrar' : 'Ocultar' }}
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  <div class="widgets-grid">
+    <section class="panel widget">
+      <h2>Alertas pendientes</h2>
+
+      @if (cargandoAlertas()) {
+        <p class="form-hint">Cargando…</p>
+      } @else if (errorAlertas()) {
+        <p class="form-error">{{ errorAlertas() }}</p>
+        <button type="button" class="btn btn-outline btn-sm" (click)="cargarAlertasPendientes()">
+          Reintentar
+        </button>
+      } @else {
+        <p class="stat-value">{{ alertasPendientes().length }}</p>
+
+        @if (alertasPendientesVisibles().length > 0) {
+          <ul class="widget-list">
+            @for (a of alertasPendientesVisibles(); track a.id_alerta) {
+              <li>{{ a.fecha_generacion | date: 'short' }} — valor {{ a.valor_disparador }}</li>
+            }
+          </ul>
+        } @else {
+          <p class="form-hint">No tenés alertas pendientes.</p>
+        }
+      }
+
+      <a routerLink="/alertas" class="widget-link">Ver todas →</a>
+    </section>
+
+    <section class="panel widget">
+      <h2>Reportes recientes</h2>
+
+      @if (reportesRecientes().length > 0) {
+        <ul class="widget-list">
+          @for (r of reportesRecientes(); track r.id_reporte) {
+            <li><code>{{ r.codigo_reporte }}</code> — {{ r.fecha_generacion | date: 'short' }}</li>
+          }
+        </ul>
+      } @else {
+        <p class="form-hint">Todavía no generaste ningún reporte.</p>
+      }
+
+      <a routerLink="/reportes" class="widget-link">Ver todos →</a>
+    </section>
+  </div>
 </app-shell>

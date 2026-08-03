@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { catchError, Observable, of, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../models/api-response.model';
 import { unwrap } from '../http/unwrap';
 import { RolResponse, AsignarRolRequest } from '../models/rol.model';
 import { AlertaSuscripcionResponse } from '../models/alerta-suscripcion.model';
+import { PreferenciasDashboardResponse } from '../models/preferencias-dashboard.model';
 import {
   ActivoRequest,
   ActivoResponse,
@@ -76,5 +77,23 @@ export class UsuarioService {
     return this.http
       .get<ApiResponse<AlertaSuscripcionResponse[]>>(`${BASE_URL}/me/suscripciones-alerta`)
       .pipe(unwrap<AlertaSuscripcionResponse[]>());
+  }
+
+  /** null si el usuario nunca guardó preferencias todavía: el 404 es el estado normal, no un error. */
+  obtenerPreferenciasDashboard(): Observable<PreferenciasDashboardResponse | null> {
+    return this.http
+      .get<ApiResponse<PreferenciasDashboardResponse>>(`${BASE_URL}/me/preferencias-dashboard`)
+      .pipe(
+        unwrap<PreferenciasDashboardResponse>(),
+        catchError((err: HttpErrorResponse) => (err.status === 404 ? of(null) : throwError(() => err))),
+      );
+  }
+
+  guardarPreferenciasDashboard(preferenciasJson: string): Observable<PreferenciasDashboardResponse> {
+    return this.http
+      .put<ApiResponse<PreferenciasDashboardResponse>>(`${BASE_URL}/me/preferencias-dashboard`, {
+        preferencias_json: preferenciasJson,
+      })
+      .pipe(unwrap<PreferenciasDashboardResponse>());
   }
 }

@@ -1,0 +1,182 @@
+<app-shell title="Ficha de KPI">
+  <div class="crud-toolbar">
+    <a routerLink="/kpis" class="btn btn-outline btn-sm">← Volver a KPIs</a>
+  </div>
+
+  @if (loading()) {
+    <p class="form-hint">Cargando…</p>
+  } @else if (notFound()) {
+    <p class="form-error">Este KPI no existe.</p>
+  } @else if (sinPermiso()) {
+    <p class="form-error">
+      No tenés permiso para ver este KPI: tu rol no lo tiene habilitado. Contactá al
+      administrador del sistema.
+    </p>
+  } @else if (error()) {
+    <p class="form-error">{{ error() }}</p>
+  } @else if (ficha(); as f) {
+    <section class="panel">
+      <h2>{{ f.kpi.nombre_kpi }}</h2>
+
+      <dl class="details">
+        <dt>Descripción</dt>
+        <dd>{{ f.kpi.descripcion || 'Sin descripción' }}</dd>
+
+        <dt>Fórmula de cálculo</dt>
+        <dd>{{ f.kpi.formula_calculo || 'No definida' }}</dd>
+
+        <dt>Área</dt>
+        <dd>{{ nombreArea(f.kpi.id_area) }}</dd>
+
+        <dt>Categoría</dt>
+        <dd>{{ nombreCategoria(f.kpi.id_categoria) }}</dd>
+
+        <dt>Fuente de datos</dt>
+        <dd>{{ nombreFuente(f.kpi.id_fuente) }}</dd>
+
+        <dt>Unidad de medida</dt>
+        <dd>{{ f.kpi.unidad_medida || '—' }}</dd>
+
+        <dt>Frecuencia de cálculo</dt>
+        <dd>{{ f.kpi.frecuencia_calculo }}</dd>
+
+        <dt>Estado</dt>
+        <dd>{{ f.kpi.activo ? 'Activo' : 'Inactivo' }}</dd>
+      </dl>
+
+      @if (f.responsable; as r) {
+        <p class="form-hint">Responsable: {{ r.nombre }} {{ r.apellido }} ({{ r.correo_electronico }})</p>
+      } @else {
+        <p class="form-hint">Esta área no tiene un responsable configurado.</p>
+      }
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Metas periódicas</h2>
+        @if (auth.isAdmin()) {
+          <button type="button" class="btn btn-primary btn-sm" (click)="abrirCrearMeta()">
+            + Nueva meta
+          </button>
+        }
+      </div>
+
+      @if (showMetaForm() && auth.isAdmin()) {
+        <form (ngSubmit)="guardarMeta()">
+          <div class="form-grid">
+            <div class="field">
+              <label for="periodo">Periodo</label>
+              <input
+                id="periodo"
+                name="periodo"
+                type="text"
+                placeholder="ej. 2026-08"
+                [(ngModel)]="metaForm.periodo"
+              />
+            </div>
+            <div class="field">
+              <label for="valor_meta">Valor meta</label>
+              <input id="valor_meta" name="valor_meta" type="number" step="any" [(ngModel)]="metaForm.valor_meta" />
+            </div>
+          </div>
+
+          @if (metaError()) {
+            <p class="form-error">{{ metaError() }}</p>
+          }
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-sm" [disabled]="savingMeta()">
+              {{ savingMeta() ? 'Guardando…' : 'Guardar' }}
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" (click)="cerrarMetaForm()">Cancelar</button>
+          </div>
+        </form>
+      }
+
+      <div class="data-table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Periodo</th>
+              <th>Valor meta</th>
+              @if (auth.isAdmin()) {
+                <th>Acciones</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (m of f.metas; track m.id_meta) {
+              <tr>
+                <td>{{ m.periodo }}</td>
+                <td>{{ m.valor_meta }}</td>
+                @if (auth.isAdmin()) {
+                  <td class="actions">
+                    <button type="button" class="btn btn-outline btn-sm" (click)="abrirEditarMeta(m)">
+                      Editar
+                    </button>
+                    <button type="button" class="btn btn-danger btn-sm" (click)="eliminarMeta(m)">
+                      Eliminar
+                    </button>
+                  </td>
+                }
+              </tr>
+            } @empty {
+              <tr>
+                <td [attr.colspan]="auth.isAdmin() ? 3 : 2" class="empty">Sin metas cargadas.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Tendencia</h2>
+        <div class="field ultimos-select">
+          <label for="ultimos">Últimos</label>
+          <select id="ultimos" name="ultimos" [(ngModel)]="ultimos" (ngModelChange)="cargarFicha()">
+            <option [ngValue]="12">12</option>
+            <option [ngValue]="24">24</option>
+            <option [ngValue]="60">60</option>
+          </select>
+        </div>
+      </div>
+
+      <app-line-chart
+        [puntos]="puntosTendencia()"
+        [unidadMedida]="f.kpi.unidad_medida"
+        [titulo]="'Tendencia de ' + f.kpi.nombre_kpi"
+      />
+    </section>
+
+    <section class="panel">
+      <h2>Exportar historial (CSV)</h2>
+      <p class="form-hint">
+        Requiere permiso de exportación para tu rol sobre este KPI (independiente del permiso
+        de solo ver).
+      </p>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="export-desde">Desde (opcional)</label>
+          <input id="export-desde" name="export-desde" type="date" [(ngModel)]="exportDesde" />
+        </div>
+        <div class="field">
+          <label for="export-hasta">Hasta (opcional)</label>
+          <input id="export-hasta" name="export-hasta" type="date" [(ngModel)]="exportHasta" />
+        </div>
+      </div>
+
+      @if (exportError()) {
+        <p class="form-error">{{ exportError() }}</p>
+      }
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-primary" [disabled]="exporting()" (click)="exportarCsv()">
+          {{ exporting() ? 'Exportando…' : 'Exportar CSV' }}
+        </button>
+      </div>
+    </section>
+  }
+</app-shell>

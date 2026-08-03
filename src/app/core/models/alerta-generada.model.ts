@@ -20,4 +20,6 @@ export interface ReconocerAlertaRequest {
 export interface AlertaFiltros {
   config_alerta_id?: number;
   reconocida?: boolean;
+  /** Solo las alertas de configuraciones a las que el usuario autenticado está suscrito. */
+  mias?: boolean;
 }
